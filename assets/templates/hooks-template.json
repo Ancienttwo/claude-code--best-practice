@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "tool == \"{{TOOL_NAME}}\" && tool_input.{{field}} matches \"{{PATTERN}}\"",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "#!/bin/bash\ninput=$(cat)\n# Your logic here\necho \"$input\""
+          }
+        ],
+        "description": "{{DESCRIPTION - What this hook does}}"
+      },
+      {
+        "matcher": "tool == \"Bash\" && tool_input.command matches \"{{BLOCKED_COMMAND}}\"",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "#!/bin/bash\necho '[Hook] BLOCKED: {{REASON}}' >&2\nexit 1"
+          }
+        ],
+        "description": "Block {{what}} - {{why}}"
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "tool == \"Edit\" && tool_input.file_path matches \"\\\\.(ts|tsx)$\"",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "#!/bin/bash\ninput=$(cat)\nfile_path=$(echo \"$input\" | jq -r '.tool_input.file_path // \"\"')\n# Post-edit logic (formatting, linting, etc.)\necho \"$input\""
+          }
+        ],
+        "description": "{{DESCRIPTION}} after editing TypeScript files"
+      }
+    ],
+    "PreCompact": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "#!/bin/bash\n# Save state before compaction\necho '[Hook] Saving state before compact...' >&2"
+          }
+        ],
+        "description": "Save state before context compaction"
+      }
+    ],
+    "SessionStart": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "#!/bin/bash\n# Load previous context\necho '[Hook] Session started' >&2"
+          }
+        ],
+        "description": "Initialize session"
+      }
+    ],
+    "Stop": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "#!/bin/bash\n# Final checks before session ends\necho '[Hook] Session ending...' >&2"
+          }
+        ],
+        "description": "Final audit before session ends"
+      }
+    ]
+  }
+}
